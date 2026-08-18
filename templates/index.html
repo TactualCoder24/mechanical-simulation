@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Braking &amp; Traction Bench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14161A; --panel:#1C2026; --line:#2C323B; --line-soft:#232830;
+  --amber:#E8B33C; --cyan:#4FC3D9; --clay:#E07A5F;
+  --text:#E9E6E0; --muted:#7A828E;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --display:'Barlow Condensed',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--text);font-family:var(--mono);
+     font-size:13px;line-height:1.55;-webkit-font-smoothing:antialiased}
+
+.eyebrow{font-size:10px;letter-spacing:.24em;text-transform:uppercase;
+         color:var(--amber)}
+h1{font-family:var(--display);font-size:clamp(2.2rem,6vw,3.4rem);font-weight:600;
+   text-transform:uppercase;letter-spacing:.03em;margin:.1em 0 .1em}
+.substatus{font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+           color:var(--amber);text-transform:none;margin-left:.8rem}
+h2{font-family:var(--display);font-size:1.05rem;font-weight:600;
+   text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
+   border-bottom:1px solid var(--line);padding-bottom:.4rem;margin:2.2rem 0 1rem}
+h3{font-family:var(--display);font-size:.85rem;font-weight:600;
+   text-transform:uppercase;letter-spacing:.16em;color:var(--amber);
+   margin:0 0 .7rem}
+
+header{border-bottom:1px solid var(--line);padding:2rem 1.5rem 1.6rem;
+       max-width:1500px;margin:0 auto}
+header p{color:var(--muted);margin:.2rem 0 0;max-width:62ch}
+
+main{display:grid;grid-template-columns:340px minmax(0,1fr);gap:0;
+     max-width:1500px;margin:0 auto}
+@media (max-width:960px){main{grid-template-columns:1fr}}
+
+/* ---------- form ---------- */
+form{border-right:1px solid var(--line);padding:1.5rem;position:sticky;top:0;
+     align-self:start;max-height:100vh;overflow-y:auto}
+@media (max-width:960px){form{position:static;max-height:none;
+     border-right:none;border-bottom:1px solid var(--line)}}
+fieldset{border:none;border-top:1px solid var(--line-soft);margin:0 0 1.4rem;
+         padding:1.1rem 0 0}
+fieldset:first-of-type{border-top:none;padding-top:0}
+
+.field{margin-bottom:.85rem}
+.field .row{display:flex;justify-content:space-between;align-items:baseline;
+            gap:.35rem}
+.field .row .what{margin-right:auto}
+label{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.val{font-family:var(--display);font-size:1.05rem;font-weight:600;
+     color:var(--text);min-width:4.2em;text-align:right}
+.val span{font-size:.62rem;color:var(--muted);margin-left:.2em}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;
+                  background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;
+  height:12px;background:var(--amber);margin-top:-5px;border-radius:0;
+  transform:rotate(45deg)}
+input[type=range]::-moz-range-thumb{width:12px;height:12px;background:var(--amber);
+  border:none;border-radius:0}
+input[type=range]:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+
+select,input[type=text]{width:100%;background:var(--panel);color:var(--text);
+  border:1px solid var(--line);padding:.5rem .6rem;font-family:var(--mono);
+  font-size:12px;border-radius:0}
+select:focus,input[type=text]:focus{outline:none;border-color:var(--amber)}
+
+.seg{display:flex;border:1px solid var(--line)}
+.seg label{flex:1;text-align:center;padding:.45rem 0;cursor:pointer;
+           font-size:11px;letter-spacing:.1em;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg input:checked+span{color:var(--ink);background:var(--amber);display:block}
+.seg label span{display:block;padding:.45rem 0;margin:-.45rem 0}
+.seg label:focus-within{outline:1px solid var(--cyan)}
+
+.what{all:unset;cursor:pointer;font-family:var(--mono);font-size:9px;
+       line-height:14px;width:14px;height:14px;text-align:center;
+       color:var(--muted);border:1px solid var(--line);margin-left:.4rem;
+       flex:0 0 auto}
+.what:hover{color:var(--ink);background:var(--amber);border-color:var(--amber)}
+.what[aria-expanded=true]{color:var(--ink);background:var(--cyan);
+       border-color:var(--cyan)}
+.what:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.def{border-left:2px solid var(--cyan);background:var(--panel);
+     padding:.55rem .7rem;margin:.45rem 0 .2rem;font-size:11px;
+     line-height:1.6;color:var(--text)}
+.def b{display:block;font-family:var(--display);font-size:.85rem;
+       letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);
+       margin-bottom:.2rem}
+.def .sym{color:var(--muted);letter-spacing:0;text-transform:none}
+.def .typ{display:block;margin-top:.35rem;color:var(--muted)}
+
+.terms{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+       gap:1px;background:var(--line);border:1px solid var(--line)}
+.terms article{background:var(--panel);padding:.9rem 1rem}
+.terms h4{font-family:var(--display);font-size:.95rem;font-weight:600;
+          letter-spacing:.1em;text-transform:uppercase;color:var(--amber);
+          margin:0 0 .1rem}
+.terms .sym{font-family:var(--mono);font-size:10px;color:var(--muted);
+            letter-spacing:.08em}
+.terms p{margin:.45rem 0 0;font-size:11.5px;line-height:1.65}
+.terms .typ{display:block;margin-top:.5rem;font-size:10.5px;color:var(--muted);
+            border-top:1px solid var(--line);padding-top:.45rem}
+.glossary-intro{color:var(--muted);max-width:70ch;margin:.2rem 0 1.2rem}
+
+.actions{display:flex;gap:.5rem;position:sticky;bottom:0;background:var(--ink);
+         padding:.9rem 0 .2rem;border-top:1px solid var(--line-soft)}
+button{font-family:var(--display);font-size:.95rem;font-weight:600;
+       letter-spacing:.14em;text-transform:uppercase;padding:.7rem 1rem;
+       border:1px solid var(--amber);background:var(--amber);color:var(--ink);
+       cursor:pointer;border-radius:0;flex:1}
+button.ghost{background:transparent;color:var(--muted);border-color:var(--line);
+             flex:0 0 auto;padding:.7rem .9rem}
+button:hover{background:#f0c25c}
+button.ghost:hover{background:var(--panel);color:var(--text)}
+button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button[disabled]{opacity:.5;cursor:progress}
+
+/* ---------- results ---------- */
+.results{padding:1.5rem}
+.status{font-size:11px;color:var(--muted);letter-spacing:.1em}
+
+.ruler{margin:1rem 0 2rem}
+.bar{height:30px;display:flex;border:1px solid var(--line);background:var(--panel)}
+.seg-react{background:repeating-linear-gradient(45deg,var(--muted) 0 3px,
+           transparent 3px 7px);transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.seg-brake{background:var(--amber);transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.ruler .scale{position:relative;height:16px;margin-top:.3rem}
+.ruler .scale.second{height:14px;margin-top:.1rem}
+.ruler .scale .tick{position:absolute;font-size:10px;color:var(--muted);
+                    letter-spacing:.08em;white-space:nowrap}
+.ruler .limit{position:absolute;top:-31px;width:1px;height:30px;
+              background:var(--cyan);transition:left .5s}
+
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+          gap:1px;background:var(--line)}
+.readout{background:var(--panel);border-left:2px solid var(--amber);
+         padding:.7rem .85rem}
+.readout .k{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+            color:var(--muted);display:flex;align-items:flex-start;
+            justify-content:space-between;gap:.4rem}
+.readout .k span{flex:1 1 auto}
+#metricDef .def{margin:1px 0 0;font-size:12px}
+.def .more{display:inline-block;margin-top:.4rem;color:var(--cyan);
+           text-decoration:none;border-bottom:1px dotted var(--cyan)}
+.readout .v{font-family:var(--display);font-size:2rem;font-weight:600;
+            line-height:1.15}
+.readout .v em{font-style:normal;font-size:.7rem;color:var(--muted);
+               margin-left:.25em}
+.readout.cyan{border-left-color:var(--cyan)}
+
+.note{border-left:2px solid var(--clay);background:var(--panel);
+      padding:.7rem .9rem;margin:1.2rem 0;color:var(--text);font-size:12px}
+.note.info{border-left-color:var(--cyan)}
+
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+        gap:1.5rem}
+figure{margin:0}
+figcaption a{color:var(--cyan);text-decoration:none;border-bottom:1px dotted var(--cyan)}
+figcaption{font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+           color:var(--muted);margin-bottom:.4rem}
+canvas{width:100%;height:auto;display:block;background:var(--panel);
+       border:1px solid var(--line)}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-family:var(--display);font-size:.78rem;font-weight:600;
+   letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+   text-align:right;padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:.45rem .6rem;border-bottom:1px solid var(--line-soft);text-align:right}
+tbody tr:hover td{background:var(--panel)}
+
+footer{max-width:1500px;margin:0 auto;padding:1.5rem;border-top:1px solid var(--line);
+       color:var(--muted);font-size:11px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Longitudinal dynamics bench</div>
+  <h1>Braking &amp; traction</h1>
+  <p>Set the vehicle, the road and the manoeuvre. The form posts to a Python
+     solver that integrates the longitudinal equation of motion at 1&nbsp;kHz with
+     per-axle friction clamping and load transfer, then returns the traces and
+     parameter sweeps below.</p>
+</header>
+
+<main>
+<form id="form" autocomplete="off">
+  <fieldset>
+    <h3>Road</h3>
+    <div class="field">
+      <label for="surface">Surface</label>{% if glossary.get("surface") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-surface" data-def="def-surface" title="What is this?">?</button>{% endif %}
+      <select id="surface" name="surface">
+        {% for name, m in surfaces.items() %}
+        <option value="{{ name }}" data-mu="{{ m }}" {% if name == 'Dry asphalt' %}selected{% endif %}>{{ name }} — μ {{ m }}</option>
+        {% endfor %}
+        <option value="Custom">Custom μ</option>
+      </select>
+      {% if glossary.get("surface") %}
+      <div class="def" id="def-surface" hidden>
+        <b>{{ g("surface").term }}{% if g("surface").symbol %} <span class="sym">{{ g("surface").symbol }}</span>{% endif %}</b>
+        {{ g("surface").short }}
+        {% if g("surface").typical %}<span class="typ">Typical: {{ g("surface").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="mu">Friction coefficient μ</label>{% if glossary.get("mu") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-mu" data-def="def-mu" title="What is this?">?</button>{% endif %}
+        <output class="val" for="mu">0.90</output></div>
+      <input type="range" id="mu" name="mu" min="0.05" max="1.20" step="0.01" value="0.90">
+      {% if glossary.get("mu") %}
+      <div class="def" id="def-mu" hidden>
+        <b>{{ g("mu").term }}{% if g("mu").symbol %} <span class="sym">{{ g("mu").symbol }}</span>{% endif %}</b>
+        {{ g("mu").short }}
+        {% if g("mu").typical %}<span class="typ">Typical: {{ g("mu").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="grade_pct">Gradient</label>{% if glossary.get("grade_pct") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-grade_pct" data-def="def-grade_pct" title="What is this?">?</button>{% endif %}
+        <output class="val" for="grade_pct">0.0<span>%</span></output></div>
+      <input type="range" id="grade_pct" name="grade_pct" min="-15" max="15" step="0.5" value="0">
+      {% if glossary.get("grade_pct") %}
+      <div class="def" id="def-grade_pct" hidden>
+        <b>{{ g("grade_pct").term }}{% if g("grade_pct").symbol %} <span class="sym">{{ g("grade_pct").symbol }}</span>{% endif %}</b>
+        {{ g("grade_pct").short }}
+        {% if g("grade_pct").typical %}<span class="typ">Typical: {{ g("grade_pct").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="mu_slide_ratio">Sliding μ / peak μ</label>{% if glossary.get("mu_slide_ratio") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-mu_slide_ratio" data-def="def-mu_slide_ratio" title="What is this?">?</button>{% endif %}
+        <output class="val" for="mu_slide_ratio">0.75</output></div>
+      <input type="range" id="mu_slide_ratio" name="mu_slide_ratio"
+             min="0.45" max="1.00" step="0.01" value="0.75">
+      {% if glossary.get("mu_slide_ratio") %}
+      <div class="def" id="def-mu_slide_ratio" hidden>
+        <b>{{ g("mu_slide_ratio").term }}{% if g("mu_slide_ratio").symbol %} <span class="sym">{{ g("mu_slide_ratio").symbol }}</span>{% endif %}</b>
+        {{ g("mu_slide_ratio").short }}
+        {% if g("mu_slide_ratio").typical %}<span class="typ">Typical: {{ g("mu_slide_ratio").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="headwind_kph">Headwind</label>{% if glossary.get("headwind_kph") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-headwind_kph" data-def="def-headwind_kph" title="What is this?">?</button>{% endif %}
+        <output class="val" for="headwind_kph">0<span>km/h</span></output></div>
+      <input type="range" id="headwind_kph" name="headwind_kph" min="-40" max="40" step="5" value="0">
+      {% if glossary.get("headwind_kph") %}
+      <div class="def" id="def-headwind_kph" hidden>
+        <b>{{ g("headwind_kph").term }}{% if g("headwind_kph").symbol %} <span class="sym">{{ g("headwind_kph").symbol }}</span>{% endif %}</b>
+        {{ g("headwind_kph").short }}
+        {% if g("headwind_kph").typical %}<span class="typ">Typical: {{ g("headwind_kph").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <h3>Manoeuvre</h3>
+    <div class="field" data-slider>
+      <div class="row"><label for="v0_kph">Initial speed</label>{% if glossary.get("v0_kph") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-v0_kph" data-def="def-v0_kph" title="What is this?">?</button>{% endif %}
+        <output class="val" for="v0_kph">100<span>km/h</span></output></div>
+      <input type="range" id="v0_kph" name="v0_kph" min="20" max="220" step="5" value="100">
+      {% if glossary.get("v0_kph") %}
+      <div class="def" id="def-v0_kph" hidden>
+        <b>{{ g("v0_kph").term }}{% if g("v0_kph").symbol %} <span class="sym">{{ g("v0_kph").symbol }}</span>{% endif %}</b>
+        {{ g("v0_kph").short }}
+        {% if g("v0_kph").typical %}<span class="typ">Typical: {{ g("v0_kph").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="reaction_time">Driver reaction</label>{% if glossary.get("reaction_time") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-reaction_time" data-def="def-reaction_time" title="What is this?">?</button>{% endif %}
+        <output class="val" for="reaction_time">0.0<span>s</span></output></div>
+      <input type="range" id="reaction_time" name="reaction_time" min="0" max="2.5" step="0.1" value="0">
+      {% if glossary.get("reaction_time") %}
+      <div class="def" id="def-reaction_time" hidden>
+        <b>{{ g("reaction_time").term }}{% if g("reaction_time").symbol %} <span class="sym">{{ g("reaction_time").symbol }}</span>{% endif %}</b>
+        {{ g("reaction_time").short }}
+        {% if g("reaction_time").typical %}<span class="typ">Typical: {{ g("reaction_time").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="pedal">Pedal effort</label>{% if glossary.get("pedal") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-pedal" data-def="def-pedal" title="What is this?">?</button>{% endif %}
+        <output class="val" for="pedal">100<span>%</span></output></div>
+      <input type="range" id="pedal" name="pedal" min="20" max="100" step="5" value="100">
+      {% if glossary.get("pedal") %}
+      <div class="def" id="def-pedal" hidden>
+        <b>{{ g("pedal").term }}{% if g("pedal").symbol %} <span class="sym">{{ g("pedal").symbol }}</span>{% endif %}</b>
+        {{ g("pedal").short }}
+        {% if g("pedal").typical %}<span class="typ">Typical: {{ g("pedal").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <h3>Vehicle</h3>
+    <div class="field" data-slider>
+      <div class="row"><label for="mass">Mass incl. payload</label>{% if glossary.get("mass") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-mass" data-def="def-mass" title="What is this?">?</button>{% endif %}
+        <output class="val" for="mass">1500<span>kg</span></output></div>
+      <input type="range" id="mass" name="mass" min="700" max="3000" step="25" value="1500">
+      {% if glossary.get("mass") %}
+      <div class="def" id="def-mass" hidden>
+        <b>{{ g("mass").term }}{% if g("mass").symbol %} <span class="sym">{{ g("mass").symbol }}</span>{% endif %}</b>
+        {{ g("mass").short }}
+        {% if g("mass").typical %}<span class="typ">Typical: {{ g("mass").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="cd">Drag coefficient Cd</label>{% if glossary.get("cd") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-cd" data-def="def-cd" title="What is this?">?</button>{% endif %}
+        <output class="val" for="cd">0.32</output></div>
+      <input type="range" id="cd" name="cd" min="0.18" max="0.65" step="0.01" value="0.32">
+      {% if glossary.get("cd") %}
+      <div class="def" id="def-cd" hidden>
+        <b>{{ g("cd").term }}{% if g("cd").symbol %} <span class="sym">{{ g("cd").symbol }}</span>{% endif %}</b>
+        {{ g("cd").short }}
+        {% if g("cd").typical %}<span class="typ">Typical: {{ g("cd").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="frontal_area">Frontal area</label>{% if glossary.get("frontal_area") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-frontal_area" data-def="def-frontal_area" title="What is this?">?</button>{% endif %}
+        <output class="val" for="frontal_area">2.20<span>m²</span></output></div>
+      <input type="range" id="frontal_area" name="frontal_area" min="1.4" max="4.5" step="0.05" value="2.20">
+      {% if glossary.get("frontal_area") %}
+      <div class="def" id="def-frontal_area" hidden>
+        <b>{{ g("frontal_area").term }}{% if g("frontal_area").symbol %} <span class="sym">{{ g("frontal_area").symbol }}</span>{% endif %}</b>
+        {{ g("frontal_area").short }}
+        {% if g("frontal_area").typical %}<span class="typ">Typical: {{ g("frontal_area").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="crr">Rolling resistance Crr</label>{% if glossary.get("crr") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-crr" data-def="def-crr" title="What is this?">?</button>{% endif %}
+        <output class="val" for="crr">0.012</output></div>
+      <input type="range" id="crr" name="crr" min="0.006" max="0.035" step="0.001" value="0.012">
+      {% if glossary.get("crr") %}
+      <div class="def" id="def-crr" hidden>
+        <b>{{ g("crr").term }}{% if g("crr").symbol %} <span class="sym">{{ g("crr").symbol }}</span>{% endif %}</b>
+        {{ g("crr").short }}
+        {% if g("crr").typical %}<span class="typ">Typical: {{ g("crr").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="wheelbase">Wheelbase</label>{% if glossary.get("wheelbase") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-wheelbase" data-def="def-wheelbase" title="What is this?">?</button>{% endif %}
+        <output class="val" for="wheelbase">2.70<span>m</span></output></div>
+      <input type="range" id="wheelbase" name="wheelbase" min="2.0" max="3.6" step="0.05" value="2.70">
+      {% if glossary.get("wheelbase") %}
+      <div class="def" id="def-wheelbase" hidden>
+        <b>{{ g("wheelbase").term }}{% if g("wheelbase").symbol %} <span class="sym">{{ g("wheelbase").symbol }}</span>{% endif %}</b>
+        {{ g("wheelbase").short }}
+        {% if g("wheelbase").typical %}<span class="typ">Typical: {{ g("wheelbase").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="cg_height">CG height</label>{% if glossary.get("cg_height") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-cg_height" data-def="def-cg_height" title="What is this?">?</button>{% endif %}
+        <output class="val" for="cg_height">0.55<span>m</span></output></div>
+      <input type="range" id="cg_height" name="cg_height" min="0.30" max="1.00" step="0.01" value="0.55">
+      {% if glossary.get("cg_height") %}
+      <div class="def" id="def-cg_height" hidden>
+        <b>{{ g("cg_height").term }}{% if g("cg_height").symbol %} <span class="sym">{{ g("cg_height").symbol }}</span>{% endif %}</b>
+        {{ g("cg_height").short }}
+        {% if g("cg_height").typical %}<span class="typ">Typical: {{ g("cg_height").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="weight_dist_front">Static front weight</label>{% if glossary.get("weight_dist_front") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-weight_dist_front" data-def="def-weight_dist_front" title="What is this?">?</button>{% endif %}
+        <output class="val" for="weight_dist_front">60<span>%</span></output></div>
+      <input type="range" id="weight_dist_front" name="weight_dist_front" min="35" max="75" step="1" value="60">
+      {% if glossary.get("weight_dist_front") %}
+      <div class="def" id="def-weight_dist_front" hidden>
+        <b>{{ g("weight_dist_front").term }}{% if g("weight_dist_front").symbol %} <span class="sym">{{ g("weight_dist_front").symbol }}</span>{% endif %}</b>
+        {{ g("weight_dist_front").short }}
+        {% if g("weight_dist_front").typical %}<span class="typ">Typical: {{ g("weight_dist_front").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="wheel_radius">Rolling radius</label>{% if glossary.get("wheel_radius") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-wheel_radius" data-def="def-wheel_radius" title="What is this?">?</button>{% endif %}
+        <output class="val" for="wheel_radius">0.32<span>m</span></output></div>
+      <input type="range" id="wheel_radius" name="wheel_radius" min="0.22" max="0.50" step="0.01" value="0.32">
+      {% if glossary.get("wheel_radius") %}
+      <div class="def" id="def-wheel_radius" hidden>
+        <b>{{ g("wheel_radius").term }}{% if g("wheel_radius").symbol %} <span class="sym">{{ g("wheel_radius").symbol }}</span>{% endif %}</b>
+        {{ g("wheel_radius").short }}
+        {% if g("wheel_radius").typical %}<span class="typ">Typical: {{ g("wheel_radius").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <h3>Brakes &amp; driveline</h3>
+    <div class="field" data-slider>
+      <div class="row"><label for="brake_bias_front">Front brake bias</label>{% if glossary.get("brake_bias_front") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-brake_bias_front" data-def="def-brake_bias_front" title="What is this?">?</button>{% endif %}
+        <output class="val" for="brake_bias_front">65<span>%</span></output></div>
+      <input type="range" id="brake_bias_front" name="brake_bias_front" min="35" max="90" step="1" value="65">
+      {% if glossary.get("brake_bias_front") %}
+      <div class="def" id="def-brake_bias_front" hidden>
+        <b>{{ g("brake_bias_front").term }}{% if g("brake_bias_front").symbol %} <span class="sym">{{ g("brake_bias_front").symbol }}</span>{% endif %}</b>
+        {{ g("brake_bias_front").short }}
+        {% if g("brake_bias_front").typical %}<span class="typ">Typical: {{ g("brake_bias_front").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="max_brake_force">Brake capability</label>{% if glossary.get("max_brake_force") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-max_brake_force" data-def="def-max_brake_force" title="What is this?">?</button>{% endif %}
+        <output class="val" for="max_brake_force">18.0<span>kN</span></output></div>
+      <input type="range" id="max_brake_force" name="max_brake_force" min="4000" max="45000" step="500" value="18000">
+      {% if glossary.get("max_brake_force") %}
+      <div class="def" id="def-max_brake_force" hidden>
+        <b>{{ g("max_brake_force").term }}{% if g("max_brake_force").symbol %} <span class="sym">{{ g("max_brake_force").symbol }}</span>{% endif %}</b>
+        {{ g("max_brake_force").short }}
+        {% if g("max_brake_force").typical %}<span class="typ">Typical: {{ g("max_brake_force").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field">
+      <label>Anti-lock braking</label><button type="button" class="what" aria-expanded="false" aria-controls="def-abs_enabled" data-def="def-abs_enabled" title="What is this?">?</button>
+      <div class="seg">
+        <label><input type="radio" name="abs_enabled" value="on" checked><span>ABS on</span></label>
+        <label><input type="radio" name="abs_enabled" value="off"><span>ABS off</span></label>
+      
+      {% if glossary.get("abs_enabled") %}
+      <div class="def" id="def-abs_enabled" hidden>
+        <b>{{ g("abs_enabled").term }}{% if g("abs_enabled").symbol %} <span class="sym">{{ g("abs_enabled").symbol }}</span>{% endif %}</b>
+        {{ g("abs_enabled").short }}
+        {% if g("abs_enabled").typical %}<span class="typ">Typical: {{ g("abs_enabled").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    </div>
+    <div class="field">
+      <label>Driven axle</label><button type="button" class="what" aria-expanded="false" aria-controls="def-drivetrain" data-def="def-drivetrain" title="What is this?">?</button>
+      <div class="seg">
+        <label><input type="radio" name="drivetrain" value="fwd" checked><span>FWD</span></label>
+        <label><input type="radio" name="drivetrain" value="rwd"><span>RWD</span></label>
+        <label><input type="radio" name="drivetrain" value="awd"><span>AWD</span></label>
+      
+      {% if glossary.get("drivetrain") %}
+      <div class="def" id="def-drivetrain" hidden>
+        <b>{{ g("drivetrain").term }}{% if g("drivetrain").symbol %} <span class="sym">{{ g("drivetrain").symbol }}</span>{% endif %}</b>
+        {{ g("drivetrain").short }}
+        {% if g("drivetrain").typical %}<span class="typ">Typical: {{ g("drivetrain").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="final_drive">Final drive</label>{% if glossary.get("final_drive") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-final_drive" data-def="def-final_drive" title="What is this?">?</button>{% endif %}
+        <output class="val" for="final_drive">3.90</output></div>
+      <input type="range" id="final_drive" name="final_drive" min="2.5" max="5.5" step="0.05" value="3.90">
+      {% if glossary.get("final_drive") %}
+      <div class="def" id="def-final_drive" hidden>
+        <b>{{ g("final_drive").term }}{% if g("final_drive").symbol %} <span class="sym">{{ g("final_drive").symbol }}</span>{% endif %}</b>
+        {{ g("final_drive").short }}
+        {% if g("final_drive").typical %}<span class="typ">Typical: {{ g("final_drive").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field">
+      <label for="gear_ratios">Gear ratios (space separated)</label>{% if glossary.get("gear_ratios") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-gear_ratios" data-def="def-gear_ratios" title="What is this?">?</button>{% endif %}
+      <input type="text" id="gear_ratios" name="gear_ratios" value="3.55 2.05 1.38 1.03 0.81">
+      {% if glossary.get("gear_ratios") %}
+      <div class="def" id="def-gear_ratios" hidden>
+        <b>{{ g("gear_ratios").term }}{% if g("gear_ratios").symbol %} <span class="sym">{{ g("gear_ratios").symbol }}</span>{% endif %}</b>
+        {{ g("gear_ratios").short }}
+        {% if g("gear_ratios").typical %}<span class="typ">Typical: {{ g("gear_ratios").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+    <div class="field" data-slider>
+      <div class="row"><label for="shift_rpm">Shift point</label>{% if glossary.get("shift_rpm") %}<button type="button" class="what" aria-expanded="false" aria-controls="def-shift_rpm" data-def="def-shift_rpm" title="What is this?">?</button>{% endif %}
+        <output class="val" for="shift_rpm">6200<span>rpm</span></output></div>
+      <input type="range" id="shift_rpm" name="shift_rpm" min="3000" max="8500" step="100" value="6200">
+      {% if glossary.get("shift_rpm") %}
+      <div class="def" id="def-shift_rpm" hidden>
+        <b>{{ g("shift_rpm").term }}{% if g("shift_rpm").symbol %} <span class="sym">{{ g("shift_rpm").symbol }}</span>{% endif %}</b>
+        {{ g("shift_rpm").short }}
+        {% if g("shift_rpm").typical %}<span class="typ">Typical: {{ g("shift_rpm").typical }}</span>{% endif %}
+      </div>{% endif %}
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit" id="run">Run simulation</button>
+    <button type="button" class="ghost" id="reset" title="Restore defaults">Reset</button>
+  </div>
+</form>
+
+<section class="results" aria-live="polite">
+  <div class="status" id="status">Ready — press run</div>
+
+  <div class="ruler" aria-hidden="true">
+    <div class="bar">
+      <div class="seg-react" id="segReact" style="width:0%"></div>
+      <div class="seg-brake" id="segBrake" style="width:0%"></div>
+    </div>
+    <div class="scale">
+      <div class="limit" id="limitMark" style="left:0"></div>
+      <span class="tick" style="left:0">0 m</span>
+      <span class="tick" id="spanLabel" style="right:0"></span>
+    </div>
+    <div class="scale second">
+      <span class="tick" id="limitLabel" style="left:0;color:var(--cyan)"></span>
+    </div>
+  </div>
+
+  <div class="readouts" id="readouts"></div>
+  <div id="metricDef"></div>
+  <div id="notes"></div>
+
+  <h2>Stop trace</h2>
+  <div class="charts">
+    <figure><figcaption>Speed vs time</figcaption><canvas id="cSpeed"></canvas></figure>
+    <figure><figcaption>Distance vs time</figcaption><canvas id="cDist"></canvas></figure>
+    <figure><figcaption>Deceleration vs time</figcaption><canvas id="cDecel"></canvas></figure>
+    <figure><figcaption>Axle normal loads (kN) — <a href="#term-load_transfer">load transfer</a></figcaption><canvas id="cLoads"></canvas></figure>
+    <figure><figcaption>Standing-start acceleration</figcaption><canvas id="cAccel"></canvas></figure>
+  </div>
+
+  <h2>Parameter sweeps <span class="substatus" id="sweepStatus">queued</span></h2>
+  <div id="biasNote"></div>
+  <div class="charts">
+    <figure><figcaption>Distance vs initial speed, by surface</figcaption><canvas id="cSurf"></canvas></figure>
+    <figure><figcaption>Distance vs friction coefficient</figcaption><canvas id="cMu"></canvas></figure>
+    <figure><figcaption>Distance vs mass</figcaption><canvas id="cMass"></canvas></figure>
+    <figure><figcaption>Distance vs gradient</figcaption><canvas id="cGrade"></canvas></figure>
+    <figure><figcaption>Distance vs front brake bias — <a href="#term-brake_bias_front">brake bias</a></figcaption><canvas id="cBias"></canvas></figure>
+  </div>
+
+  <h2>Distance table</h2>
+  <div id="tableWrap"></div>
+
+  <h2>Surface comparison</h2>
+  <div id="compareWrap"></div>
+
+  <h2>What the terms mean</h2>
+  <p class="glossary-intro">Every quantity the model uses, in plain language —
+     what it physically is, and why it changes the answer. The same definitions
+     sit behind the <span style="color:var(--cyan)">?</span> buttons on the
+     form.</p>
+  <div class="terms">
+    {% for key, e in glossary.items() %}
+    <article id="term-{{ key }}">
+      <h4>{{ e.term }}</h4>
+      {% if e.symbol %}<span class="sym">{{ e.symbol }}</span>{% endif %}
+      <p>{{ e.detail }}</p>
+      {% if e.typical %}<span class="typ">Typical: {{ e.typical }}</span>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+</main>
+
+<footer>
+  Explicit Euler integration at 1 kHz. Per-axle friction clamping, longitudinal
+  load transfer, quadratic aerodynamic drag, rolling resistance and grade force.
+  The tyre model is a peak-μ friction limit, so there is no slip-ratio curve and
+  no ABS modulation.
+</footer>
+
+<script>
+const C = {ink:'#14161A',panel:'#1C2026',line:'#2C323B',amber:'#E8B33C',
+           cyan:'#4FC3D9',clay:'#E07A5F',text:'#E9E6E0',muted:'#7A828E'};
+const SERIES = [C.amber,C.cyan,C.clay,'#8FBF6A','#B39DDB','#9AA3AF'];
+
+/* ---------- slider readouts ---------- */
+const UNITS = {mu:['',2],grade_pct:['%',1],headwind_kph:['km/h',0],
+  v0_kph:['km/h',0],reaction_time:['s',1],pedal:['%',0],mass:['kg',0],
+  cd:['',2],frontal_area:['m²',2],crr:['',3],wheelbase:['m',2],
+  cg_height:['m',2],weight_dist_front:['%',0],wheel_radius:['m',2],
+  brake_bias_front:['%',0],max_brake_force:['kN',1],final_drive:['',2],
+  shift_rpm:['rpm',0]};
+
+function syncOutput(input){
+  const out = input.closest('.field').querySelector('output');
+  if(!out) return;
+  const [unit,dp] = UNITS[input.id] || ['',2];
+  let v = parseFloat(input.value);
+  if(input.id === 'max_brake_force') v = v/1000;
+  out.innerHTML = v.toFixed(dp) + (unit ? `<span>${unit}</span>` : '');
+}
+document.querySelectorAll('input[type=range]').forEach(inp=>{
+  syncOutput(inp);
+  inp.addEventListener('input',()=>syncOutput(inp));
+});
+
+/* surface select drives the mu slider, and vice versa */
+const surfaceSel = document.getElementById('surface');
+const muInput = document.getElementById('mu');
+surfaceSel.addEventListener('change',()=>{
+  const mu = surfaceSel.selectedOptions[0].dataset.mu;
+  if(mu){ muInput.value = mu; syncOutput(muInput); }
+});
+muInput.addEventListener('input',()=>{
+  const match = [...surfaceSel.options].find(o=>o.dataset.mu === muInput.value);
+  surfaceSel.value = match ? match.value : 'Custom';
+});
+
+/* ---------- "what is this" toggles ---------- */
+document.querySelectorAll('.what').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const panel = document.getElementById(btn.dataset.def);
+    if(!panel) return;
+    const open = panel.hasAttribute('hidden');
+    panel.toggleAttribute('hidden', !open);
+    btn.setAttribute('aria-expanded', open);
+  });
+});
+
+/* ---------- form -> JSON payload ---------- */
+function payload(){
+  const fd = new FormData(document.getElementById('form'));
+  const o = Object.fromEntries(fd.entries());
+  o.pedal = (+o.pedal)/100;
+  o.brake_bias_front = (+o.brake_bias_front)/100;
+  o.weight_dist_front = (+o.weight_dist_front)/100;
+  return o;
+}
+
+/* ---------- minimal canvas plotter ---------- */
+function plot(id, series, opts={}){
+  const cv = document.getElementById(id);
+  const dpr = window.devicePixelRatio || 1;
+  const w = cv.clientWidth || 360, h = opts.height || 210;
+  cv.width = w*dpr; cv.height = h*dpr; cv.style.height = h+'px';
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const pad = {l:46,r:12,t:12,b:30};
+  const pw = w-pad.l-pad.r, ph = h-pad.t-pad.b;
+  const all = series.flatMap(s=>s.x), ally = series.flatMap(s=>s.y);
+  let x0 = Math.min(...all), x1 = Math.max(...all);
+  let y0 = Math.min(0,Math.min(...ally)), y1 = Math.max(...ally);
+  if(x1===x0) x1 = x0+1;
+  if(y1===y0) y1 = y0+1;
+  y1 += (y1-y0)*0.08;
+  const X = v => pad.l + (v-x0)/(x1-x0)*pw;
+  const Y = v => pad.t + ph - (v-y0)/(y1-y0)*ph;
+
+  const nice = (lo,hi,n)=>{
+    const raw=(hi-lo)/n, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+    const step=[1,2,2.5,5,10].find(m=>m*mag>=raw)*mag;
+    const out=[]; for(let v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step) out.push(v);
+    return out;
+  };
+  ctx.font = "10px 'JetBrains Mono',monospace";
+  ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+  ctx.fillStyle = C.muted;
+
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  nice(y0,y1,4).forEach(v=>{
+    const y=Math.round(Y(v))+.5;
+    ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(w-pad.r,y); ctx.stroke();
+    ctx.fillText(Math.abs(v)>=1000?v.toFixed(0):v.toFixed(v%1?2:0), pad.l-7, y);
+  });
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  nice(x0,x1,4).forEach(v=>{
+    const x=Math.round(X(v))+.5;
+    ctx.fillText(Math.abs(v)%1?v.toFixed(1):v.toFixed(0), x, h-pad.b+7);
+  });
+
+  if(opts.marker !== undefined && opts.marker >= x0 && opts.marker <= x1){
+    ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle=C.muted;
+    ctx.beginPath(); ctx.moveTo(X(opts.marker),pad.t);
+    ctx.lineTo(X(opts.marker),pad.t+ph); ctx.stroke(); ctx.restore();
+  }
+  if(opts.best !== undefined && opts.best >= x0 && opts.best <= x1){
+    ctx.save(); ctx.strokeStyle=C.cyan; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(X(opts.best),pad.t);
+    ctx.lineTo(X(opts.best),pad.t+ph); ctx.stroke(); ctx.restore();
+  }
+
+  series.forEach((s,i)=>{
+    ctx.strokeStyle = s.color || SERIES[i%SERIES.length];
+    ctx.lineWidth = s.width || 1.7;
+    if(s.dash) ctx.setLineDash(s.dash); else ctx.setLineDash([]);
+    ctx.beginPath();
+    s.x.forEach((xv,k)=>{ k? ctx.lineTo(X(xv),Y(s.y[k])) : ctx.moveTo(X(xv),Y(s.y[k])); });
+    ctx.stroke(); ctx.setLineDash([]);
+  });
+
+  if(series.length>1 && series.some(s=>s.label)){
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    ctx.font = "9px 'JetBrains Mono',monospace";
+    series.forEach((s,i)=>{
+      if(!s.label) return;
+      const y = pad.t+8+i*12;
+      ctx.fillStyle = s.color || SERIES[i%SERIES.length];
+      ctx.fillRect(pad.l+8, y-1, 10, 2);
+      ctx.fillStyle = C.muted;
+      ctx.fillText(s.label, pad.l+22, y);
+    });
+  }
+  ctx.strokeStyle=C.line;
+  ctx.strokeRect(pad.l+.5,pad.t+.5,pw,ph);
+}
+
+/* ---------- rendering ---------- */
+const METRIC_HELP = {{ metric_help|tojson }};
+
+function readout(k,v,u,cls='',key=''){
+  const help = METRIC_HELP[key];
+  const btn = help ? `<button type="button" class="what" data-metric="${key}"
+                      aria-expanded="false" title="What is this?">?</button>` : '';
+  return `<div class="readout ${cls}"><div class="k"><span>${k}</span>${btn}</div>
+          <div class="v">${v}<em>${u||''}</em></div></div>`;
+}
+
+/* The metric cards are narrow, so their definitions open in one shared panel
+   underneath. Readouts are rebuilt on every run, so bind by delegation. */
+let openMetric = null;
+document.getElementById('readouts').addEventListener('click',e=>{
+  const btn = e.target.closest('.what[data-metric]');
+  if(!btn) return;
+  const key = btn.dataset.metric, box = document.getElementById('metricDef');
+  document.querySelectorAll('#readouts .what').forEach(b=>
+    b.setAttribute('aria-expanded','false'));
+  if(openMetric === key){ box.innerHTML = ''; openMetric = null; return; }
+  const h = METRIC_HELP[key];
+  box.innerHTML = `<div class="def"><b>${h.term}</b>${h.short}
+    ${h.typical?`<span class="typ">Typical: ${h.typical}</span>`:''}
+    <a class="more" href="#term-${key}">full explanation</a></div>`;
+  btn.setAttribute('aria-expanded','true');
+  openMetric = key;
+});
+
+function render(d){
+  const m = d.metrics;
+  document.getElementById('readouts').innerHTML =
+    readout('Stopping distance', m.stopping_distance.toFixed(1), 'm','','stopping_distance') +
+    readout('Stopping time', m.stopping_time.toFixed(2), 's') +
+    readout('Peak deceleration', m.peak_decel_g.toFixed(2), 'g','','peak_decel_g') +
+    readout('Mean deceleration', m.mean_decel_g.toFixed(2), 'g','','peak_decel_g') +
+    readout('Brake efficiency', m.efficiency_pct.toFixed(0), '%','cyan','efficiency_pct') +
+    readout('0-100 km/h', m.t_0_100kph === null ? '—' : m.t_0_100kph.toFixed(2), 's','cyan') +
+    readout('Top speed', m.top_speed_kph.toFixed(0), 'km/h','cyan','road_load');
+
+  /* signature: the stopping-distance ruler */
+  const span = Math.max(m.stopping_distance, m.ideal_distance)*1.08 || 1;
+  const pct = v => (100*v/span).toFixed(2)+'%';
+  document.getElementById('segReact').style.width = pct(m.reaction_distance);
+  document.getElementById('segBrake').style.width = pct(m.braking_distance);
+  const lp = 100*m.ideal_distance/span;
+  document.getElementById('limitMark').style.left = lp+'%';
+  const ll = document.getElementById('limitLabel');
+  /* keep the label inside the track: centre it in the middle, pin it at the
+     ends, otherwise a long label runs off the edge at extreme ratios */
+  ll.style.left = Math.min(Math.max(lp, 0), 100)+'%';
+  ll.style.transform = lp > 65 ? 'translateX(-100%)'
+                     : lp < 20 ? 'none' : 'translateX(-50%)';
+  ll.textContent = `best possible here ${m.ideal_distance.toFixed(1)} m` + ` · textbook v²/2μg ${m.textbook_distance.toFixed(1)} m`;
+  document.getElementById('spanLabel').textContent = span.toFixed(0)+' m';
+
+  let notes = '';
+  if(!m.stopped) notes += `<div class="note">The vehicle does not come to rest
+    within 60 s here. Grip, gradient or pedal effort is insufficient — the
+    distance shown is a lower bound.</div>`;
+  if(m.any_lock && !m.abs_enabled) notes += `<div class="note">At least one axle
+    locks. A sliding tyre delivers less than a rolling one, which is why the
+    stop is ${(100-m.efficiency_pct).toFixed(0)}% longer than the same car
+    braking at the friction limit.</div>`;
+  document.getElementById('notes').innerHTML = notes;
+
+  const t = d.trace;
+  plot('cSpeed',[{x:t.t,y:t.v_kph,color:C.amber}]);
+  plot('cDist',[{x:t.t,y:t.x,color:C.cyan},
+                {x:[t.t[0],t.t[t.t.length-1]],
+                 y:[m.ideal_distance,m.ideal_distance],
+                 color:C.muted,dash:[4,4],width:1}]);
+  plot('cDecel',[{x:t.t,y:t.g,color:C.clay}]);
+  plot('cLoads',[{x:t.t_loads,y:t.n_front,color:C.amber,label:'Front'},
+                 {x:t.t_loads,y:t.n_rear,color:C.cyan,label:'Rear'}]);
+  plot('cAccel',[{x:d.accel.t,y:d.accel.v_kph,color:'#8FBF6A'}]);
+
+  const rows = d.table, cols = Object.keys(rows[0]);
+  document.getElementById('tableWrap').innerHTML =
+    `<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead>
+     <tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${r[c]}</td>`).join('')}</tr>`)
+     .join('')}</tbody></table>`;
+}
+
+function renderSweeps(s){
+  plot('cSurf', s.surfaces.map((c,i)=>({x:c.x,y:c.y,label:c.label,
+       color:SERIES[i%SERIES.length]})), {height:230});
+  plot('cMu',[{x:s.mu.x,y:s.mu.y,color:C.amber}],{marker:s.mu.marker});
+  plot('cMass',[{x:s.mass.x,y:s.mass.y,color:C.amber}],{marker:s.mass.marker});
+  plot('cGrade',[{x:s.grade.x,y:s.grade.y,color:C.cyan}],{marker:s.grade.marker});
+  plot('cBias',[{x:s.bias.x,y:s.bias.y,color:C.amber}],
+       {marker:s.bias.marker,best:s.bias.best});
+  document.getElementById('sweepStatus').textContent =
+    `optimum front bias ${s.best_bias_pct.toFixed(0)}%`;
+
+  const box = document.getElementById('biasNote');
+  if(s.bias_gain_m > 0.3){
+    box.innerHTML = `<div class="note">Brake balance is costing distance. Moving
+      the bias from ${s.bias.marker.toFixed(0)}% to ${s.best_bias_pct.toFixed(0)}%
+      front would recover about ${s.bias_gain_m.toFixed(1)} m — one axle
+      saturates before the other.</div>`;
+  } else {
+    box.innerHTML = `<div class="note info">Brake balance is within
+      ${s.bias_gain_m.toFixed(1)} m of optimum
+      (${s.best_bias_pct.toFixed(0)}% front) for these conditions.</div>`;
+  }
+}
+
+function renderCompare(rows){
+  document.getElementById('compareWrap').innerHTML =
+    `<table><thead><tr><th>Surface</th><th>Friction</th><th>Stopping distance (m)</th>
+     <th>Stopping time (s)</th><th>Peak decel (g)</th></tr></thead><tbody>
+     ${rows.map(r=>`<tr><td>${r.surface}</td><td>${r.Mu}</td>
+       <td>${r.stopping_distance}</td><td>${r.stopping_time}</td>
+       <td>${r.peak_decel_g}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- submit ---------- */
+let lastSim = null, lastSweeps = null;
+
+async function post(url, body){
+  const r = await fetch(url,{method:'POST',
+    headers:{'Content-Type':'application/json'},body});
+  if(!r.ok) throw new Error(url+' returned '+r.status);
+  return r.json();
+}
+
+async function run(){
+  const btn = document.getElementById('run');
+  const status = document.getElementById('status');
+  const sweepStatus = document.getElementById('sweepStatus');
+  btn.disabled = true;
+  status.textContent = 'Integrating the stop…';
+  sweepStatus.textContent = 'queued';
+  const body = JSON.stringify(payload());
+
+  try{
+    const [sim, cmp] = await Promise.all([
+      post('/api/simulate', body), post('/api/compare', body)
+    ]);
+    lastSim = sim;
+    render(sim);
+    renderCompare(cmp.rows);
+    status.textContent =
+      `${sim.echo.surface} · mu ${sim.echo.mu} · ${sim.echo.drivetrain.toUpperCase()}` + ` · ABS ${sim.metrics.abs_enabled ? 'on' : 'off'} · solved`;
+
+    sweepStatus.textContent = 'running parameter studies…';
+    lastSweeps = await post('/api/sweeps', body);
+    renderSweeps(lastSweeps);
+  }catch(err){
+    status.textContent = 'Could not reach the solver — is server.py running? ('+err.message+')';
+    sweepStatus.textContent = 'unavailable';
+  }finally{ btn.disabled = false; }
+}
+
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();run();});
+document.getElementById('reset').addEventListener('click',()=>{
+  document.getElementById('form').reset();
+  document.querySelectorAll('input[type=range]').forEach(syncOutput);
+  run();
+});
+let resizeTimer;
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(()=>{
+    if(lastSim) render(lastSim);
+    if(lastSweeps) renderSweeps(lastSweeps);
+  },150);
+});
+run();
+</script>
+</body>
+</html>
