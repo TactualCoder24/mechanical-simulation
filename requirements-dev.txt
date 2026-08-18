@@ -1,0 +1,5 @@
+# Extra dependencies for the offline/alternate front ends, not needed to
+# deploy server.py.
+-r requirements.txt
+matplotlib>=3.8
+streamlit>=1.35

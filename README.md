@@ -16,7 +16,9 @@ a parameterised road — and serves the whole model through an HTML form.
 | `app.py` | Optional second front end in Streamlit, for one-click free hosting. |
 | `glossary.py` | Plain-language definitions of every mechanical term, in one place. |
 | `GLOSSARY.md` | Generated from `glossary.py` by `analysis.py`. Do not edit by hand. |
-| `requirements.txt`, `Procfile` | Dependencies and the gunicorn entry point. |
+| `requirements.txt` | Dependencies for the Flask app only (flask, numpy, gunicorn) — what Render/Railway/Fly install. |
+| `requirements-dev.txt` | Adds matplotlib and streamlit, for `analysis.py` and `app.py` locally. |
+| `Procfile` | The gunicorn entry point for hosting. |
 
 ## How the HTML front end works
 
@@ -114,11 +116,13 @@ lateral dynamics, brake fade, suspension compliance.
 ## Run it
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt        # flask, numpy, gunicorn — enough for the web app
 
 python server.py             # HTML front end at localhost:5000
-python analysis.py           # writes figures/*.png
 python vehicle_dynamics.py   # console summary
+
+pip install -r requirements-dev.txt    # adds matplotlib + streamlit
+python analysis.py           # writes figures/*.png
 streamlit run app.py         # the alternative front end
 ```
 
